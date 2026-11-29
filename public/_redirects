@@ -1,0 +1,7 @@
+# Old WordPress addresses -> new pages (Cloudflare Pages reads this file)
+/blog        /notes/          301
+/blog/*      /notes/          301
+/feed        /notes/          301
+/feed/       /notes/          301
+/legal       /                301
+/legal/      /                301

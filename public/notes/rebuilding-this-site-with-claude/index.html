@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuilding This Site with Claude — Field Notes</title>
+<meta name="description" content="How I rebuilt robertseitzberg.com with Claude: a thermostat-style link page, a nameplate About page, dark mode after sunset and plain HTML on Cloudflare.">
+<meta name="author" content="Robert C. Seitzberg III">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/">
+<meta property="og:site_name" content="Robert Seitzberg III">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rebuilding this site with Claude">
+<meta property="og:description" content="How I rebuilt robertseitzberg.com with Claude: a thermostat-style link page, a nameplate About page, dark mode after sunset and plain HTML on Cloudflare.">
+<meta property="og:url" content="https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/">
+<meta property="og:image" content="https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nameplate reading Field Note 001: Rebuilding this site with Claude">
+<meta property="article:published_time" content="2026-11-29T09:00:00-06:00">
+<meta property="article:modified_time" content="2026-11-29T09:00:00-06:00">
+<meta property="article:author" content="https://robertseitzberg.com/about/">
+<meta property="article:section" content="Field Notes">
+<meta property="article:tag" content="Website">
+<meta property="article:tag" content="Claude">
+<meta property="article:tag" content="Web design">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@robertseitzberg">
+<meta name="twitter:creator" content="@robertseitzberg">
+<meta name="twitter:title" content="Rebuilding this site with Claude">
+<meta name="twitter:description" content="How I rebuilt robertseitzberg.com with Claude: a thermostat-style link page, a nameplate About page, dark mode after sunset and plain HTML on Cloudflare.">
+<meta name="twitter:image" content="https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/og.png">
+<meta name="twitter:image:alt" content="Nameplate reading Field Note 001: Rebuilding this site with Claude">
+<meta name="theme-color" content="#F4F2EE">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script src="/assets/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/#article",
+   "mainEntityOfPage": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/",
+   "headline": "Rebuilding this site with Claude",
+   "description": "How I rebuilt robertseitzberg.com with Claude: a thermostat-style link page, a nameplate About page, dark mode after sunset and plain HTML on Cloudflare.",
+   "image": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/og.png",
+   "datePublished": "2026-11-29T09:00:00-06:00",
+   "dateModified": "2026-11-29T09:00:00-06:00",
+   "author": {
+    "@id": "https://robertseitzberg.com/#person"
+   },
+   "publisher": {
+    "@id": "https://robertseitzberg.com/#person"
+   },
+   "isPartOf": {
+    "@id": "https://robertseitzberg.com/#website"
+   },
+   "articleSection": "Field Notes",
+   "keywords": [
+    "website redesign",
+    "Claude",
+    "static site",
+    "Cloudflare Pages",
+    "dark mode"
+   ],
+   "inLanguage": "en-US",
+   "breadcrumb": {
+    "@id": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/#breadcrumb"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://robertseitzberg.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Field Notes",
+     "item": "https://robertseitzberg.com/notes/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Rebuilding this site with Claude",
+     "item": "https://robertseitzberg.com/notes/rebuilding-this-site-with-claude/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" data-fit="bar">
+  <a class="brand" href="/">Robert Seitzberg III</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/about/">About</a>
+    <a href="/projects/">Projects</a>
+    <a href="/notes/" aria-current="page">Field Notes</a>
+    <a href="/contact/">Contact</a>
+  </nav>
+  <div class="bar-right">
+    <span class="readout"><span class="hvac" data-hvac-status role="img" aria-label="Fan stopped"><span class="fan"><svg class="i-fan" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10.9 10.1C9.9 7.5 10.7 3.5 14 3.1c2.8-.3 3.4 2.5 1.9 4.4-.9 1.2-1.9 2-2.9 2.7"/><path d="M10.9 10.1C9.9 7.5 10.7 3.5 14 3.1c2.8-.3 3.4 2.5 1.9 4.4-.9 1.2-1.9 2-2.9 2.7" transform="rotate(120 12 12)"/><path d="M10.9 10.1C9.9 7.5 10.7 3.5 14 3.1c2.8-.3 3.4 2.5 1.9 4.4-.9 1.2-1.9 2-2.9 2.7" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="2.2"/></g></svg></span><span class="h-mode"><svg class="i-heat" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21.2a6.2 6.2 0 0 0 6.2-6.2c0-3.3-2-5.8-3.8-7.6.1 2-.7 3.3-1.9 3.9C12.9 8.1 11.9 5.1 9.6 2.8c.3 3.6-3.8 6.6-3.8 12.2a6.2 6.2 0 0 0 6.2 6.2z"/><path d="M12 21.2a2.6 2.6 0 0 1-2.6-2.6c0-1.8 1.5-2.7 2.6-4.2 1.1 1.5 2.6 2.4 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z"/></g></svg><svg class="i-cool" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1"/><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1" transform="rotate(60 12 12)"/><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1" transform="rotate(120 12 12)"/><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1" transform="rotate(180 12 12)"/><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1" transform="rotate(240 12 12)"/><path d="M12 12V2.8M9.9 4.6 12 6.7l2.1-2.1" transform="rotate(300 12 12)"/></g></svg></span></span><span class="set-group"><span class="set"><span class="set-label">Set </span><span data-temp>72</span><span class="deg">°</span>F</span><span class="step"><button type="button" data-nudge="-1" aria-label="Cooler">▼</button><button type="button" data-nudge="1" aria-label="Warmer">▲</button></span></span><span class="out" aria-label="Current outside temperature"><span class="city" data-out-city></span><span class="out-label">Out</span> <span data-out-temp></span>°F</span></span>
+    <div class="mode" role="group" aria-label="Color mode">
+      <button type="button" data-mode="light" aria-pressed="true">Light</button>
+      <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+    </div>
+      <button type="button" class="mode-flip" data-mode-flip aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <a class="back label" href="/notes/">← Field Notes</a>
+
+    <article class="post">
+      <div class="plate">
+        <div class="plate-strip label"><span>Field Note 001</span><span><time datetime="2026-11-29">Nov 29, 2026</time> · 3 min read</span></div>
+        <h1 class="post-title">Rebuilding this site with Claude</h1>
+        <dl class="spec">
+          <div><dt>Topic</dt><dd>Website</dd></div>
+          <div><dt>Built with</dt><dd>Claude</dd></div>
+          <div><dt>Made of</dt><dd>HTML, CSS, JS</dd></div>
+          <div><dt>Hosted on</dt><dd>Cloudflare Pages</dd></div>
+        </dl>
+      </div>
+
+      <div class="prose">
+        <p class="dek">My old WordPress site still described a web designer. I fix commercial HVAC equipment now, so I rebuilt it with Claude around a thermostat.</p>
+
+        <h2>01 — The brief</h2>
+        <p>I wanted the home page to work like a link page and fit on one screen with no scrolling. Minimal and modern, with a little brutalism but not too much. A cursor that changes color with whatever it passes over. An About page that reflects the HVAC work and lists my jobs, plus room for projects and updates.</p>
+        <p>I’ve built plenty of sites by hand and in WordPress. This time I described what I wanted, Claude came back with mockups, I picked, and it built.</p>
+
+        <h2>02 — What we chose and why</h2>
+        <p>Claude put together a mood board of different directions. I liked them all, so I mixed three:</p>
+        <ul>
+          <li><strong>Thermostat, for the home page.</strong> The page is built around a set point. Move your mouse left and it cools to blue; move it right and it warms to orange. Every accent on the site follows that color. It’s a nod to the trade. On a phone, use the ▲▼ buttons.</li>
+          <li><strong>Nameplate, for the About page.</strong> It’s styled like the data plate on a rooftop unit: boxed in, labeled, the important specs at a glance. Under it are a scrolling headline and a timeline of jobs with big years.</li>
+          <li><strong>Invert, for dark mode.</strong> Black background, and the cursor inverts whatever it crosses.</li>
+        </ul>
+        <p>The blog became Field Notes, because that sounds more like something you’d keep in the truck.</p>
+
+        <h2>03 — How it works</h2>
+        <ul>
+          <li><strong>No WordPress.</strong> It’s plain HTML, CSS and a little JavaScript, with no plugins, database or updates to babysit. Cloudflare Pages hosts it.</li>
+          <li><strong>Light by day, dark by night.</strong> The site works out sunrise and sunset in Houston and switches to dark mode after sundown. The Light/Dark switch overrides it for your visit.</li>
+          <li><strong>The cursor</strong> is a small dot set to blend with what’s under it, so its color shifts against text and background. It grows when it’s on a link.</li>
+          <li><strong>The outside temperature</strong> is the current temperature where you are, based on your IP address. If it can’t be found, it shows Houston.</li>
+          <li><strong>The fan and heat/cool icons</strong> compare the set point with the outside temperature. The fan spins while it’s heating or cooling and stops when the two match.</li>
+          <li><strong>The type</strong> is Archivo for headings, IBM Plex Mono for labels and Instrument Serif for the softer lines.</li>
+          <li><strong>Search basics are built in:</strong> page titles and descriptions, a sitemap, structured data and a share image that looks like the nameplate. Old blog links forward to Field Notes.</li>
+        </ul>
+
+        <h2>04 — Working with Claude</h2>
+        <p>The best part was seeing real mockups side by side before committing to anything, then mixing pieces from each. Claude checked every page at phone and desktop sizes and caught overlapping text before I ever saw it. When I corrected details, like my TDLR registration (registered, not certified) or making sure the Marine Corps line reads as past service, it fixed them everywhere.</p>
+        <p>I made the calls; Claude did the building. More notes to come from rooftops, the shop and the studio.</p>
+      </div>
+
+      <div class="post-end label">
+        <a href="/notes/">← All Field Notes</a>
+        <a href="/contact/">Get in touch →</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap" data-fit="row">
+    <span class="out"><span class="city" data-out-city></span><span class="out-label">Out</span> <span data-out-temp></span>°F</span>
+    <span>© 2026 Robert Seitzberg III</span>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
