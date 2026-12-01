@@ -1,5 +1,5 @@
 /* robertseitzberg.com — theme switch, outside temperature, set point and cursor.
-   No libraries, no tracking. The outside temperature asks GeoJS and Open-Meteo. */
+   No libraries, no tracking. The outside temperature asks GeoJS, the National Weather Service and Open-Meteo. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -35,10 +35,13 @@
   }, 60000);
 
   /* ---- Outside temperature where the visitor is ----
-     City from the visitor's IP address (GeoJS), current temperature from Open-Meteo.
-     Both are free and need no key. Cached for 20 minutes during a visit.
-     If either lookup fails, it shows Houston at a typical temperature for the month. */
-  var OUT_KEY = 'rs-outside';
+     Location from the visitor's IP address (GeoJS). In the US the temperature is the
+     National Weather Service's latest reading from the nearest station, the same one
+     weather.gov shows. Outside the US, or if that fails, Open-Meteo's estimate.
+     All free, no keys. A reading is kept for 10 minutes during a visit, and the
+     nearest stations are remembered for a week. If everything fails, it shows
+     Houston at a typical temperature for the month. */
+  var OUT_KEY = 'rs-outside', STN_KEY = 'rs-stations';
   var HOUSTON_TYPICAL = [54, 58, 64, 70, 77, 82, 84, 85, 80, 71, 62, 55]; // Jan-Dec, °F
   function houston() { return { city: 'Houston', temp: HOUSTON_TYPICAL[new Date().getMonth()] }; }
   function setText(sel, v) {
@@ -74,40 +77,85 @@
     fitCity();
     hvac();
   }
-  function getJSON(url) {
+  function getJSON(url, ms) {
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : 0;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 4000) : 0;
     return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
       clearTimeout(timer);
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
     });
   }
-  function weather(lat, lon, city) {
+  function keep(d) {
+    d.t = Date.now();
+    try { sessionStorage.setItem(OUT_KEY, JSON.stringify(d)); } catch (e) {}
+    return d;
+  }
+  // National Weather Service: nearest observation stations for a point, closest first.
+  function stations(lat, lon) {
+    var at = +lat.toFixed(4) + ',' + +lon.toFixed(4);
+    try {
+      var s = JSON.parse(localStorage.getItem(STN_KEY) || 'null');
+      if (s && s.at === at && Date.now() - s.t < 7 * 864e5 && s.ids && s.ids.length) return Promise.resolve(s.ids);
+    } catch (e) {}
+    return getJSON('https://api.weather.gov/points/' + at, 6000).then(function (pt) {
+      var url = pt && pt.properties && pt.properties.observationStations;
+      if (!url) throw new Error('no stations');
+      return getJSON(url, 6000);
+    }).then(function (list) {
+      var ids = (list && list.features || []).slice(0, 3).map(function (f) {
+        return f && f.properties && f.properties.stationIdentifier;
+      }).filter(Boolean);
+      if (!ids.length) throw new Error('no stations');
+      try { localStorage.setItem(STN_KEY, JSON.stringify({ at: at, ids: ids, t: Date.now() })); } catch (e) {}
+      return ids;
+    });
+  }
+  // Latest reading from the closest station that has a recent one (within 3 hours).
+  function reading(ids, i) {
+    if (i >= ids.length) return Promise.reject(new Error('no reading'));
+    return getJSON('https://api.weather.gov/stations/' + encodeURIComponent(ids[i]) + '/observations/latest', 6000)
+      .then(function (o) {
+        var pr = o && o.properties, c = pr && pr.temperature && pr.temperature.value;
+        var age = pr ? Date.now() - Date.parse(pr.timestamp) : NaN;
+        if (typeof c !== 'number' || !(age < 3 * 36e5)) throw new Error('no recent reading');
+        return c * 9 / 5 + 32; // the NWS reports °C
+      })
+      .catch(function () { return reading(ids, i + 1); });
+  }
+  function nws(lat, lon, city) {
+    return stations(lat, lon)
+      .then(function (ids) { return reading(ids, 0); })
+      .then(function (temp) { return keep({ city: city, temp: temp }); });
+  }
+  function meteo(lat, lon, city) {
     return getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
                    '&current=temperature_2m&temperature_unit=fahrenheit').then(function (w) {
       var temp = w && w.current && w.current.temperature_2m;
       if (typeof temp !== 'number') throw new Error('no temperature');
-      var d = { city: city, temp: temp, t: Date.now() };
-      try { sessionStorage.setItem(OUT_KEY, JSON.stringify(d)); } catch (e) {}
-      return d;
+      return keep({ city: city, temp: temp });
     });
+  }
+  function weather(lat, lon, city, us) {
+    return (us ? nws(lat, lon, city) : Promise.reject(new Error('not US')))
+      .catch(function () { return meteo(lat, lon, city); });
   }
   if (document.querySelector('[data-out-temp]')) {
     var cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(OUT_KEY) || 'null'); } catch (e) {}
-    if (cached && typeof cached.temp === 'number' && Date.now() - cached.t < 20 * 60000) {
+    if (cached && typeof cached.temp === 'number' && Date.now() - cached.t < 10 * 60000) {
       showOutside(cached);
-    } else if (!window.fetch) {
+    } else if (!window.fetch || !window.Promise) {
       showOutside(houston());
     } else {
       getJSON('https://get.geojs.io/v1/ip/geo.json')
         .then(function (g) {
           var lat = parseFloat(g.latitude), lon = parseFloat(g.longitude);
           if (!isFinite(lat) || !isFinite(lon)) throw new Error('no location');
-          return weather(lat, lon, g.city || g.region || g.country || 'Outside');
+          var us = /^(US|PR|GU|VI|AS|MP)$/.test(g.country_code || '');
+          return weather(lat, lon, g.city || g.region || g.country || 'Outside', us);
         })
-        .catch(function () { return weather(29.76, -95.37, 'Houston'); })
+        .catch(function () { return weather(29.76, -95.37, 'Houston', true); })
         .then(showOutside, function () { showOutside(houston()); });
     }
   }
