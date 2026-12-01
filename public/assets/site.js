@@ -125,7 +125,7 @@
   }
   function hvac() {
     if (outTemp === null || typeof t !== 'number') return;
-    var set = Math.round(58 + t * 30), out = Math.round(outTemp);
+    var set = setDeg(), out = Math.round(outTemp);
     var mode = set > out ? 'heat' : set < out ? 'cool' : 'idle';
     if (mode === hvacNow) return;
     hvacNow = mode;
@@ -139,13 +139,15 @@
     setText('[data-hvac-word]', WORD[mode]);
   }
 
-  /* ---- Set point: 58°F (cool blue) to 88°F (warm orange) ---- */
+  /* ---- Set point: 50°F (cool blue) to 90°F (warm orange) ---- */
+  var MIN = 50, MAX = 90, SPAN = MAX - MIN;
   var COOL = [47, 107, 255];
   var WARM = [255, 90, 31];
-  var t = 0.47; // 72°F
+  var t = (72 - MIN) / SPAN; // starts at 72°F
+  function setDeg() { return Math.round(MIN + t * SPAN); }
   try {
-    var saved = sessionStorage.getItem('rs-setpoint');
-    if (saved !== null && !isNaN(parseFloat(saved))) t = parseFloat(saved);
+    var saved = parseFloat(sessionStorage.getItem('rs-set-f')); // saved in °F
+    if (!isNaN(saved)) t = (saved - MIN) / SPAN;
   } catch (e) {}
 
   var tempEls = document.querySelectorAll('[data-temp]');
@@ -153,12 +155,12 @@
     t = Math.min(1, Math.max(0, v));
     var c = [0, 1, 2].map(function (i) { return Math.round(COOL[i] + (WARM[i] - COOL[i]) * t); });
     root.style.setProperty('--temp', 'rgb(' + c.join(',') + ')');
-    var deg = String(Math.round(58 + t * 30));
+    var deg = String(setDeg());
     for (var i = 0; i < tempEls.length; i++) tempEls[i].textContent = deg;
     hvac();
   }
   function saveTemp() {
-    try { sessionStorage.setItem('rs-setpoint', String(t)); } catch (e) {}
+    try { sessionStorage.setItem('rs-set-f', String(setDeg())); } catch (e) {}
   }
   applyTemp(t);
   window.addEventListener('pagehide', saveTemp);
@@ -169,7 +171,7 @@
     var flip = e.target.closest && e.target.closest('[data-mode-flip]');
     if (flip) { setMode(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); return; }
     var nudge = e.target.closest && e.target.closest('[data-nudge]');
-    if (nudge) { applyTemp(t + parseFloat(nudge.getAttribute('data-nudge')) / 30); saveTemp(); }
+    if (nudge) { applyTemp((setDeg() + parseFloat(nudge.getAttribute('data-nudge')) - MIN) / SPAN); saveTemp(); }
   });
 
   /* ---- Cursor: only for a real mouse ---- */
