@@ -42,6 +42,7 @@
      nearest stations are remembered for a week. If everything fails, it shows
      Houston at a typical temperature for the month. */
   var OUT_KEY = 'rs-outside', STN_KEY = 'rs-stations';
+  var WX = /[?&]wx\b/.test(location.search), wxLog = []; // add ?wx to a URL to see where the reading came from
   var HOUSTON_TYPICAL = [54, 58, 64, 70, 77, 82, 84, 85, 80, 71, 62, 55]; // Jan-Dec, °F
   function houston() { return { city: 'Houston', temp: HOUSTON_TYPICAL[new Date().getMonth()] }; }
   function setText(sel, v) {
@@ -69,7 +70,18 @@
     }
   }
   var outTemp = null;
+  function wxPanel(d) {
+    var box = document.createElement('div'), when = d.at ? new Date(d.at) : null;
+    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:10px 12px;border-radius:8px;' +
+      'background:#111;color:#eee;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap';
+    box.textContent = 'Shown: ' + Math.round(d.temp) + '°F' + (typeof d.c === 'number' ? ' (' + d.c + '°C)' : '') +
+      '\nSource: ' + (d.src || 'typical for the month (all lookups failed)') +
+      (when ? '\nReading taken: ' + when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') +
+      (wxLog.length ? '\n' + wxLog.join('\n') : '');
+    document.body.appendChild(box);
+  }
   function showOutside(d) {
+    if (WX) wxPanel(d);
     outTemp = d.temp;
     setText('[data-out-temp]', String(Math.round(d.temp)));
     setText('[data-out-city]', d.city);
@@ -118,32 +130,32 @@
       .then(function (o) {
         var pr = o && o.properties, c = pr && pr.temperature && pr.temperature.value;
         var age = pr ? Date.now() - Date.parse(pr.timestamp) : NaN;
-        if (typeof c !== 'number' || !(age < 3 * 36e5)) throw new Error('no recent reading');
-        return c * 9 / 5 + 32; // the NWS reports °C
+        if (typeof c !== 'number' || !(age < 3 * 36e5)) throw new Error(typeof c !== 'number' ? 'no temperature' : 'reading too old');
+        return { temp: c * 9 / 5 + 32, src: 'National Weather Service · ' + ids[i], at: pr.timestamp, c: c }; // the NWS reports °C
       })
-      .catch(function () { return reading(ids, i + 1); });
+      .catch(function (e) { wxLog.push(ids[i] + ': ' + e.message); return reading(ids, i + 1); });
   }
   function nws(lat, lon, city) {
     return stations(lat, lon)
       .then(function (ids) { return reading(ids, 0); })
-      .then(function (temp) { return keep({ city: city, temp: temp }); });
+      .then(function (r) { return keep({ city: city, temp: r.temp, src: r.src, at: r.at, c: r.c }); });
   }
   function meteo(lat, lon, city) {
     return getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
                    '&current=temperature_2m&temperature_unit=fahrenheit').then(function (w) {
       var temp = w && w.current && w.current.temperature_2m;
       if (typeof temp !== 'number') throw new Error('no temperature');
-      return keep({ city: city, temp: temp });
+      return keep({ city: city, temp: temp, src: 'Open-Meteo estimate' });
     });
   }
   function weather(lat, lon, city, us) {
     return (us ? nws(lat, lon, city) : Promise.reject(new Error('not US')))
-      .catch(function () { return meteo(lat, lon, city); });
+      .catch(function (e) { wxLog.push('NWS: ' + e.message); return meteo(lat, lon, city); });
   }
   if (document.querySelector('[data-out-temp]')) {
     var cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(OUT_KEY) || 'null'); } catch (e) {}
-    if (cached && typeof cached.temp === 'number' && Date.now() - cached.t < 10 * 60000) {
+    if (!WX && cached && typeof cached.temp === 'number' && Date.now() - cached.t < 10 * 60000) {
       showOutside(cached);
     } else if (!window.fetch || !window.Promise) {
       showOutside(houston());
@@ -153,9 +165,10 @@
           var lat = parseFloat(g.latitude), lon = parseFloat(g.longitude);
           if (!isFinite(lat) || !isFinite(lon)) throw new Error('no location');
           var us = /^(US|PR|GU|VI|AS|MP)$/.test(g.country_code || '');
+          wxLog.push('Location: ' + (g.city || '?') + ', ' + (g.country_code || '?') + ' (' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ')');
           return weather(lat, lon, g.city || g.region || g.country || 'Outside', us);
         })
-        .catch(function () { return weather(29.76, -95.37, 'Houston', true); })
+        .catch(function (e) { wxLog.push('Location lookup failed: ' + e.message); return weather(29.76, -95.37, 'Houston', true); })
         .then(showOutside, function () { showOutside(houston()); });
     }
   }
