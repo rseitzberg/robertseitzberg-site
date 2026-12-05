@@ -397,6 +397,26 @@ img { max-width: 100%; display: block; }
 .era { padding: 34px 0 12px; border-bottom: 1px solid var(--line); }
 @media (max-width: 640px) { .job { grid-template-columns: 1fr; } }
 
+/* Links under the intro: credentials and resume */
+.docs { margin: 0; padding-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+.docs a {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.docs a:hover { background: var(--ink); color: var(--bg); }
+@media (max-width: 560px) { .docs a { flex: 1 1 100%; justify-content: space-between; } }
+
 /* Certifications */
 .certs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
 .cert {
